@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>奶蛙骑喜羊羊摇摇车 · SVG 动画</title>
+  <meta name="description" content="奶蛙骑喜羊羊投币摇摇车纯 SVG 动画与交互式网页预览：支持 1 元投币、慢摇/标准/甩飞三档速度、呆滞与捧腹大笑表情切换及复古八音盒音效。" />
+  <style>
+    :root {
+      --bg: #fffaf0;
+      --surface: #ffffff;
+      --surface-soft: #fff4dd;
+      --text: #2a1e12;
+      --muted: #78614c;
+      --border: #ecd9be;
+      --accent: #e86c1c;
+      --accent-hover: #d45d10;
+      --accent-fg: #ffffff;
+      --pill-active-bg: #fde7c4;
+      --pill-active-fg: #8c3f08;
+      --shadow: 0 18px 45px rgba(120, 74, 24, 0.12);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161310;
+        --surface: #211c17;
+        --surface-soft: #2b241d;
+        --text: #f6ede2;
+        --muted: #b7a38e;
+        --border: #3b3127;
+        --accent: #f59e0b;
+        --accent-hover: #fbbf24;
+        --accent-fg: #1b1207;
+        --pill-active-bg: #3f2f19;
+        --pill-active-fg: #fcd34d;
+        --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(255, 209, 102, 0.18), transparent 45%),
+        radial-gradient(circle at 80% 90%, rgba(59, 147, 255, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 740px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 20px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 12px;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      font: inherit;
+      font-size: 13px;
+      line-height: 1.2;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      padding: 6px 11px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--surface-soft);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: transparent;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.92;
+    }
+
+    .segmented {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .segmented button {
+      border: 0;
+      border-radius: 0;
+      padding: 6px 10px;
+      color: var(--muted);
+    }
+
+    .segmented button + button {
+      border-left: 1px solid var(--border);
+    }
+
+    .segmented button.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      font-weight: 700;
+    }
+
+    .btn-active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-fg);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .stage {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+      border-radius: 16px;
+    }
+
+    .footer {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header class="header">
+      <h1>奶蛙骑喜羊羊摇摇车</h1>
+      <p>点击画面里的「1元投币口」或「奶蛙本体」也可直接互动</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="group">
+        <button id="btn-coin" type="button" class="btn-primary">
+          <span>投币 1元</span>
+          <span id="coin-badge" class="badge">×1</span>
+        </button>
+
+        <div class="segmented" role="group" aria-label="摇摆速度">
+          <button data-speed="slow" type="button" class="speed-btn">慢摇</button>
+          <button data-speed="normal" type="button" class="speed-btn active">标准</button>
+          <button data-speed="turbo" type="button" class="speed-btn">甩飞</button>
+        </div>
+
+        <button id="btn-mood" type="button">表情：呆滞</button>
+      </div>
+
+      <div class="group">
+        <button id="btn-audio" type="button" title="开关复古摇摇车八音盒音效">音效：关</button>
+        <button id="btn-download" type="button">下载 SVG</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <svg id="main-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" role="img" aria-label="奶蛙骑喜羊羊摇摇车动画">
+        <title>奶蛙骑喜羊羊摇摇车</title>
+        <defs>
+          <linearGradient id="bg-sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFF8E6"/>
+            <stop offset="58%" stop-color="#FDEBC6"/>
+            <stop offset="100%" stop-color="#F8D9A2"/>
+          </linearGradient>
+          <linearGradient id="floor-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F1D9B8"/>
+            <stop offset="100%" stop-color="#E2BE92"/>
+          </linearGradient>
+          <linearGradient id="awning-red" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F2564B"/>
+            <stop offset="100%" stop-color="#C8372D"/>
+          </linearGradient>
+          <linearGradient id="awning-cream" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFDF7"/>
+            <stop offset="100%" stop-color="#F5E6CC"/>
+          </linearGradient>
+          <linearGradient id="base-blue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4AA3FF"/>
+            <stop offset="35%" stop-color="#267CE6"/>
+            <stop offset="100%" stop-color="#164FA4"/>
+          </linearGradient>
+          <linearGradient id="base-top" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#7CC0FF"/>
+            <stop offset="50%" stop-color="#459BFF"/>
+            <stop offset="100%" stop-color="#2777DB"/>
+          </linearGradient>
+          <linearGradient id="metal-plate" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#F1F5F9"/>
+            <stop offset="50%" stop-color="#CBD5E1"/>
+            <stop offset="100%" stop-color="#94A3B8"/>
+          </linearGradient>
+          <linearGradient id="steel-arm" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#64748B"/>
+            <stop offset="45%" stop-color="#94A3B8"/>
+            <stop offset="100%" stop-color="#334155"/>
+          </linearGradient>
+          <linearGradient id="coin-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FFF2A6"/>
+            <stop offset="45%" stop-color="#FFD13B"/>
+            <stop offset="100%" stop-color="#D98800"/>
+          </linearGradient>
+          <linearGradient id="wool-white" x1="0.2" y1="0" x2="0.8" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="68%" stop-color="#F4F8FD"/>
+            <stop offset="100%" stop-color="#D3E1F1"/>
+          </linearGradient>
+          <linearGradient id="wool-back" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#F7FAFE"/>
+            <stop offset="100%" stop-color="#C6D6EA"/>
+          </linearGradient>
+          <radialGradient id="goat-face" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#FFF5EC"/>
+            <stop offset="65%" stop-color="#FFE3CE"/>
+            <stop offset="100%" stop-color="#F0C1A2"/>
+          </radialGradient>
+          <linearGradient id="goat-horn" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FDE9A2"/>
+            <stop offset="55%" stop-color="#EDC05B"/>
+            <stop offset="100%" stop-color="#C88E26"/>
+          </linearGradient>
+          <linearGradient id="goat-collar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#4EA6FF"/>
+            <stop offset="50%" stop-color="#227CE8"/>
+            <stop offset="100%" stop-color="#1450A6"/>
+          </linearGradient>
+          <radialGradient id="bell-gold" cx="35%" cy="28%" r="70%">
+            <stop offset="0%" stop-color="#FFF4A8"/>
+            <stop offset="40%" stop-color="#FFD036"/>
+            <stop offset="82%" stop-color="#E59812"/>
+            <stop offset="100%" stop-color="#B06800"/>
+          </radialGradient>
+          <linearGradient id="shoe-blue" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#48A2FF"/>
+            <stop offset="55%" stop-color="#1D72DF"/>
+            <stop offset="100%" stop-color="#134C9E"/>
+          </linearGradient>
+          <linearGradient id="wheel-red" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FF6B6B"/>
+            <stop offset="55%" stop-color="#E63946"/>
+            <stop offset="100%" stop-color="#A61E2A"/>
+          </linearGradient>
+          <linearGradient id="seat-cavity" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1B56B5"/>
+            <stop offset="100%" stop-color="#0E3473"/>
+          </linearGradient>
+          <radialGradient id="naiwa-body" cx="56%" cy="28%" r="72%" fx="60%" fy="24%">
+            <stop offset="0%" stop-color="#FFE86C"/>
+            <stop offset="38%" stop-color="#FFCA38"/>
+            <stop offset="76%" stop-color="#F5A623"/>
+            <stop offset="100%" stop-color="#D98114"/>
+          </radialGradient>
+          <radialGradient id="naiwa-belly" cx="46%" cy="46%" r="54%">
+            <stop offset="0%" stop-color="#F7E2BC" stop-opacity="0.96"/>
+            <stop offset="62%" stop-color="#EBC890" stop-opacity="0.88"/>
+            <stop offset="86%" stop-color="#E8B25E" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#F5A623" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="naiwa-eye-green" cx="35%" cy="28%" r="68%">
+            <stop offset="0%" stop-color="#D2EBC0"/>
+            <stop offset="44%" stop-color="#92B87C"/>
+            <stop offset="80%" stop-color="#648651"/>
+            <stop offset="100%" stop-color="#415C33"/>
+          </radialGradient>
+          <linearGradient id="naiwa-arm-front" x1="1" y1="0.3" x2="0" y2="0.55">
+            <stop offset="0%" stop-color="#FFD042"/>
+            <stop offset="64%" stop-color="#F6AF27"/>
+            <stop offset="82%" stop-color="#8B6F32"/>
+            <stop offset="93%" stop-color="#584620"/>
+            <stop offset="100%" stop-color="#3F3116"/>
+          </linearGradient>
+          <linearGradient id="naiwa-arm-laugh" x1="1" y1="0.2" x2="0" y2="0.7">
+            <stop offset="0%" stop-color="#FFD042"/>
+            <stop offset="60%" stop-color="#F5AB25"/>
+            <stop offset="80%" stop-color="#886C30"/>
+            <stop offset="94%" stop-color="#54421E"/>
+            <stop offset="100%" stop-color="#3D2F14"/>
+          </linearGradient>
+          <linearGradient id="naiwa-arm-back" x1="1" y1="0.3" x2="0" y2="0.6">
+            <stop offset="0%" stop-color="#E89D20"/>
+            <stop offset="60%" stop-color="#9A7B35"/>
+            <stop offset="86%" stop-color="#52401C"/>
+            <stop offset="100%" stop-color="#3A2D13"/>
+          </linearGradient>
+          <linearGradient id="naiwa-leg-foot" x1="0.65" y1="0" x2="0.15" y2="1">
+            <stop offset="0%" stop-color="#FCBC30"/>
+            <stop offset="46%" stop-color="#EB9E1E"/>
+            <stop offset="68%" stop-color="#7B622D"/>
+            <stop offset="88%" stop-color="#54421E"/>
+            <stop offset="100%" stop-color="#3A2D14"/>
+          </linearGradient>
+
+          <filter id="bulb-glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+          <filter id="soft-blur" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="2.4"/>
+          </filter>
+          <clipPath id="scene-clip">
+            <rect x="0" y="0" width="680" height="380" rx="18"/>
+          </clipPath>
+
+          <style>
+            .scene-root {
+              --rock-dur: 1.55s;
+              --rock-neg: -8.5deg;
+              --rock-pos: 9.5deg;
+              --lift-y: -9px;
+              --dip-y: 5px;
+              --naiwa-lag-neg: -4.2deg;
+              --naiwa-lag-pos: 5.2deg;
+              --bell-neg: -16deg;
+              --bell-pos: 18deg;
+              --bulb-dur: 0.7s;
+              --note-dur: 2.6s;
+            }
+            .scene-root.mode-slow {
+              --rock-dur: 2.4s;
+              --rock-neg: -5.5deg;
+              --rock-pos: 6deg;
+              --lift-y: -5px;
+              --dip-y: 3px;
+              --naiwa-lag-neg: -2.4deg;
+              --naiwa-lag-pos: 2.8deg;
+              --bell-neg: -10deg;
+              --bell-pos: 12deg;
+              --bulb-dur: 1.1s;
+              --note-dur: 3.4s;
+            }
+            .scene-root.mode-turbo {
+              --rock-dur: 0.78s;
+              --rock-neg: -14deg;
+              --rock-pos: 15deg;
+              --lift-y: -14px;
+              --dip-y: 8px;
+              --naiwa-lag-neg: -8.5deg;
+              --naiwa-lag-pos: 9.5deg;
+              --bell-neg: -28deg;
+              --bell-pos: 30deg;
+              --bulb-dur: 0.32s;
+              --note-dur: 1.5s;
+            }
+
+            .rocker-assembly {
+              transform-origin: 342px 274px;
+              animation: rideRock var(--rock-dur) ease-in-out infinite;
+            }
+            @keyframes rideRock {
+              0%, 100% { transform: translate(0px, var(--lift-y)) rotate(var(--rock-neg)); }
+              25% { transform: translate(-4px, 0px) rotate(1deg); }
+              50% { transform: translate(-6px, var(--dip-y)) rotate(var(--rock-pos)); }
+              75% { transform: translate(3px, -3px) rotate(-1.5deg); }
+            }
+
+            .linkage-arm {
+              transform-origin: 342px 294px;
+              animation: linkageMove var(--rock-dur) ease-in-out infinite;
+            }
+            @keyframes linkageMove {
+              0%, 100% { transform: rotate(-6deg) scaleY(1.06); }
+              50% { transform: rotate(7deg) scaleY(0.92); }
+            }
+
+            .ride-shadow {
+              transform-origin: 340px 346px;
+              animation: shadowPulse var(--rock-dur) ease-in-out infinite;
+            }
+            @keyframes shadowPulse {
+              0%, 100% { transform: translateX(8px) scaleX(0.95); opacity: 0.24; }
+              50% { transform: translateX(-8px) scaleX(1.05); opacity: 0.34; }
+            }
+
+            .naiwa-group {
+              transform-origin: 356px 214px;
+              animation: naiwaBob var(--rock-dur) ease-in-out infinite;
+              animation-delay: -0.14s;
+              cursor: pointer;
+            }
+            @keyframes naiwaBob {
+              0%, 100% { transform: translateY(2px) rotate(var(--naiwa-lag-neg)); }
+              50% { transform: translateY(-4px) rotate(var(--naiwa-lag-pos)); }
+            }
+
+            .naiwa-belly-jiggle {
+              transform-origin: 334px 180px;
+              animation: bellyJiggle var(--rock-dur) ease-in-out infinite;
+              animation-delay: -0.22s;
+            }
+            @keyframes bellyJiggle {
+              0%, 100% { transform: scale(1, 1); }
+              45% { transform: scale(1.045, 0.96); }
+              70% { transform: scale(0.97, 1.035); }
+            }
+
+            .naiwa-eyelids {
+              animation: naiwaBlink 4.6s ease-in-out infinite;
+            }
+            @keyframes naiwaBlink {
+              0%, 92%, 100% { opacity: 0; }
+              95%, 97% { opacity: 1; }
+            }
+
+            .mode-laugh .naiwa-head-vibe {
+              transform-origin: 346px 116px;
+              animation: laughShake 0.16s ease-in-out infinite;
+            }
+            @keyframes laughShake {
+              0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+              25% { transform: translate(1.2px, -1.5px) rotate(2deg); }
+              75% { transform: translate(-1px, 1px) rotate(-2deg); }
+            }
+            .laugh-only { display: none; }
+            .mode-laugh .laugh-only { display: inline; }
+            .mode-laugh .deadpan-only { display: none; }
+
+            .goat-bell {
+              transform-origin: 196px 221px;
+              animation: bellSwing var(--rock-dur) ease-in-out infinite;
+              animation-delay: -0.18s;
+            }
+            @keyframes bellSwing {
+              0%, 100% { transform: rotate(var(--bell-neg)); }
+              50% { transform: rotate(var(--bell-pos)); }
+            }
+
+            .steering-wheel {
+              transform-origin: 277px 174px;
+              animation: wheelTurn var(--rock-dur) ease-in-out infinite;
+            }
+            @keyframes wheelTurn {
+              0%, 100% { transform: rotate(-9deg); }
+              50% { transform: rotate(11deg); }
+            }
+
+            .bulb-a {
+              animation: bulbBlink var(--bulb-dur) steps(2, end) infinite;
+            }
+            .bulb-b {
+              animation: bulbBlink var(--bulb-dur) steps(2, end) infinite;
+              animation-delay: calc(var(--bulb-dur) * 0.5);
+            }
+            @keyframes bulbBlink {
+              0% { opacity: 1; }
+              50% { opacity: 0.35; }
+            }
+
+            .speaker-cone {
+              transform-origin: 414px 313px;
+              animation: speakerBeat 0.45s ease-in-out infinite;
+            }
+            @keyframes speakerBeat {
+              0%, 100% { transform: scale(1); }
+              50% { transform: scale(1.1); }
+            }
+
+            .note-1 { animation: floatNote1 var(--note-dur) ease-out infinite; }
+            .note-2 { animation: floatNote2 var(--note-dur) ease-out infinite; animation-delay: 0.85s; }
+            .note-3 { animation: floatNote3 var(--note-dur) ease-out infinite; animation-delay: 1.7s; }
+            @keyframes floatNote1 {
+              0% { transform: translate(0px, 0px) scale(0.7) rotate(-10deg); opacity: 0; }
+              18% { opacity: 0.95; }
+              82% { opacity: 0.85; }
+              100% { transform: translate(36px, -78px) scale(1.15) rotate(14deg); opacity: 0; }
+            }
+            @keyframes floatNote2 {
+              0% { transform: translate(0px, 0px) scale(0.65) rotate(8deg); opacity: 0; }
+              20% { opacity: 0.95; }
+              80% { opacity: 0.85; }
+              100% { transform: translate(54px, -62px) scale(1.1) rotate(-12deg); opacity: 0; }
+            }
+            @keyframes floatNote3 {
+              0% { transform: translate(0px, 0px) scale(0.75) rotate(-6deg); opacity: 0; }
+              20% { opacity: 0.92; }
+              82% { opacity: 0.8; }
+              100% { transform: translate(-28px, -68px) scale(1.15) rotate(12deg); opacity: 0; }
+            }
+
+            .lyric-float {
+              animation: lyricBob 2.2s ease-in-out infinite;
+            }
+            @keyframes lyricBob {
+              0%, 100% { transform: translateY(0px); }
+              50% { transform: translateY(-5px); }
+            }
+
+            .coin-drop {
+              opacity: 0;
+              animation: coinArc 6s ease-in-out infinite;
+            }
+            @keyframes coinArc {
+              0%, 82%, 100% { transform: translate(-24px, -38px) scale(1) rotate(-25deg); opacity: 0; }
+              85% { transform: translate(-16px, -24px) scale(1.06) rotate(-10deg); opacity: 1; }
+              93% { transform: translate(0px, 0px) scale(0.95) rotate(10deg); opacity: 1; }
+              96% { transform: translate(2px, 6px) scale(0.45) rotate(15deg); opacity: 0; }
+            }
+            .coin-sparkle {
+              opacity: 0;
+              animation: sparklePop 6s ease-out infinite;
+            }
+            @keyframes sparklePop {
+              0%, 91%, 100% { transform: scale(0.3); opacity: 0; }
+              94% { transform: scale(1.25); opacity: 1; }
+              99% { transform: scale(1.65); opacity: 0; }
+            }
+
+            .coin-trigger .coin-drop {
+              animation: coinArcNow 0.95s ease-in-out 1 forwards;
+            }
+            .coin-trigger .coin-sparkle {
+              animation: sparkleNow 0.95s ease-out 1 forwards;
+            }
+            @keyframes coinArcNow {
+              0% { transform: translate(-24px, -44px) scale(1.1) rotate(-30deg); opacity: 0; }
+              20% { transform: translate(-14px, -24px) scale(1.1) rotate(-10deg); opacity: 1; }
+              75% { transform: translate(0px, 0px) scale(0.95) rotate(10deg); opacity: 1; }
+              100% { transform: translate(2px, 7px) scale(0.35) rotate(20deg); opacity: 0; }
+            }
+            @keyframes sparkleNow {
+              0%, 65% { transform: scale(0.2); opacity: 0; }
+              82% { transform: scale(1.35); opacity: 1; }
+              100% { transform: scale(1.8); opacity: 0; }
+            }
+
+            .motion-arcs {
+              opacity: 0.4;
+              animation: arcFlash var(--rock-dur) ease-in-out infinite;
+            }
+            .mode-turbo .motion-arcs { opacity: 0.9; }
+            .mode-slow .motion-arcs { opacity: 0.12; }
+            @keyframes arcFlash {
+              0%, 100% { opacity: 0.15; }
+              50% { opacity: 0.78; }
+            }
+
+            .clickable-box { cursor: pointer; }
+          </style>
+        </defs>
+
+        <g id="scene-root" class="scene-root" clip-path="url(#scene-clip)">
+          <rect x="0" y="0" width="680" height="380" fill="url(#bg-sky)"/>
+
+          <g opacity="0.32">
+            <rect x="26" y="42" width="160" height="256" rx="6" fill="#FFFFFF" stroke="#D9B182" stroke-width="2"/>
+            <line x1="26" y1="126" x2="186" y2="126" stroke="#D9B182" stroke-width="1.5"/>
+            <line x1="26" y1="210" x2="186" y2="210" stroke="#D9B182" stroke-width="1.5"/>
+            <rect x="502" y="42" width="152" height="256" rx="6" fill="#FFFFFF" stroke="#D9B182" stroke-width="2"/>
+            <line x1="502" y1="126" x2="654" y2="126" stroke="#D9B182" stroke-width="1.5"/>
+            <line x1="502" y1="210" x2="654" y2="210" stroke="#D9B182" stroke-width="1.5"/>
+            <polygon points="44,50 86,50 44,116" fill="#FFFDF8" opacity="0.7"/>
+            <polygon points="520,50 564,50 520,120" fill="#FFFDF8" opacity="0.7"/>
+          </g>
+          <g opacity="0.68" transform="translate(46, 56)">
+            <rect x="0" y="0" width="84" height="30" rx="6" fill="#FEF2F2" stroke="#F87171" stroke-width="1.5" stroke-dasharray="4 2"/>
+            <text x="42" y="19.5" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">便民小卖部</text>
+          </g>
+
+          <g>
+            <path d="M0,0 H680 V22 H0 Z" fill="url(#awning-red)"/>
+            <path d="M0,0 H48 V24 Q24,35 0,24 Z" fill="url(#awning-red)"/>
+            <path d="M48,0 H96 V24 Q72,35 48,24 Z" fill="url(#awning-cream)"/>
+            <path d="M96,0 H144 V24 Q120,35 96,24 Z" fill="url(#awning-red)"/>
+            <path d="M144,0 H192 V24 Q168,35 144,24 Z" fill="url(#awning-cream)"/>
+            <path d="M192,0 H240 V24 Q216,35 192,24 Z" fill="url(#awning-red)"/>
+            <path d="M240,0 H288 V24 Q264,35 240,24 Z" fill="url(#awning-cream)"/>
+            <path d="M288,0 H336 V24 Q312,35 288,24 Z" fill="url(#awning-red)"/>
+            <path d="M336,0 H384 V24 Q360,35 336,24 Z" fill="url(#awning-cream)"/>
+            <path d="M384,0 H432 V24 Q408,35 384,24 Z" fill="url(#awning-red)"/>
+            <path d="M432,0 H480 V24 Q456,35 432,24 Z" fill="url(#awning-cream)"/>
+            <path d="M480,0 H528 V24 Q504,35 480,24 Z" fill="url(#awning-red)"/>
+            <path d="M528,0 H576 V24 Q552,35 528,24 Z" fill="url(#awning-cream)"/>
+            <path d="M576,0 H624 V24 Q600,35 576,24 Z" fill="url(#awning-red)"/>
+            <path d="M624,0 H680 V24 Q652,35 624,24 Z" fill="url(#awning-cream)"/>
+            <path d="M0,24 Q24,35 48,24 Q72,35 96,24 Q120,35 144,24 Q168,35 192,24 Q216,35 240,24 Q264,35 288,24 Q312,35 336,24 Q360,35 384,24 Q408,35 432,24 Q456,35 480,24 Q504,35 528,24 Q552,35 576,24 Q600,35 624,24 Q652,35 680,24" fill="none" stroke="#9F2C24" stroke-opacity="0.32" stroke-width="2"/>
+          </g>
+
+          <rect x="0" y="302" width="680" height="78" fill="url(#floor-grad)"/>
+          <line x1="0" y1="302" x2="680" y2="302" stroke="#CFA577" stroke-width="2.5"/>
+          <g stroke="#D4AF85" stroke-width="1.2" opacity="0.6">
+            <line x1="0" y1="328" x2="680" y2="328"/>
+            <line x1="0" y1="358" x2="680" y2="358"/>
+            <line x1="85" y1="302" x2="35" y2="380"/>
+            <line x1="185" y1="302" x2="155" y2="380"/>
+            <line x1="285" y1="302" x2="275" y2="380"/>
+            <line x1="395" y1="302" x2="405" y2="380"/>
+            <line x1="495" y1="302" x2="525" y2="380"/>
+            <line x1="595" y1="302" x2="645" y2="380"/>
+          </g>
+
+          <ellipse class="ride-shadow" cx="340" cy="346" rx="166" ry="18" fill="#7A4F26"/>
+          <ellipse cx="342" cy="343" rx="134" ry="11" fill="#5A3716" opacity="0.32"/>
+
+          <g class="linkage-arm">
+            <rect x="358" y="242" width="16" height="54" rx="5" fill="url(#steel-arm)" stroke="#1E293B" stroke-width="1.5"/>
+            <rect x="312" y="242" width="16" height="54" rx="5" fill="url(#steel-arm)" stroke="#1E293B" stroke-width="1.5"/>
+            <rect x="334" y="248" width="18" height="44" rx="4" fill="#475569"/>
+            <g stroke="#CBD5E1" stroke-width="2.6" stroke-linecap="round">
+              <line x1="333" y1="255" x2="353" y2="258"/>
+              <line x1="333" y1="263" x2="353" y2="266"/>
+              <line x1="333" y1="271" x2="353" y2="274"/>
+              <line x1="333" y1="279" x2="353" y2="282"/>
+            </g>
+            <circle cx="320" cy="285" r="4.5" fill="#E2E8F0" stroke="#334155" stroke-width="1.5"/>
+            <circle cx="366" cy="285" r="4.5" fill="#E2E8F0" stroke="#334155" stroke-width="1.5"/>
+          </g>
+
+          <g class="rocker-assembly">
+            <g class="motion-arcs" fill="none" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round">
+              <path d="M124,158 Q110,184 124,214"/>
+              <path d="M112,168 Q101,186 113,206" opacity="0.65"/>
+              <path d="M494,168 Q508,194 494,224"/>
+              <path d="M506,178 Q516,196 505,214" opacity="0.65"/>
+            </g>
+
+            <g id="ride-back-shell">
+              <g transform="translate(384, 240)">
+                <path d="M0,18 Q2,6 16,6 L34,6 Q46,8 46,18 L46,24 L0,24 Z" fill="#1854A8" stroke="#113875" stroke-width="1.8"/>
+                <rect x="-2" y="21" width="50" height="6" rx="3" fill="#DCE6F2" stroke="#113875" stroke-width="1.4"/>
+              </g>
+              <g transform="translate(216, 244)">
+                <path d="M2,18 Q2,6 16,6 L34,6 Q46,8 46,18 L46,24 L2,24 Z" fill="#1854A8" stroke="#113875" stroke-width="1.8"/>
+                <rect x="0" y="21" width="48" height="6" rx="3" fill="#DCE6F2" stroke="#113875" stroke-width="1.4"/>
+              </g>
+
+              <path d="M454,198 C472,188 486,204 476,220 C486,232 468,246 452,236 Z" fill="url(#wool-white)" stroke="#244B7A" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M254,218 C258,188 286,184 316,196 L388,192 C402,162 426,154 446,166 C462,176 468,204 456,236 C446,260 422,268 386,268 L272,266 Z" fill="url(#wool-back)" stroke="#244B7A" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M266,216 C284,200 314,202 346,204 C378,205 404,190 422,172 C432,182 432,212 418,236 L276,238 Z" fill="url(#seat-cavity)"/>
+              <path d="M396,186 C410,164 428,158 442,168 C452,175 452,192 444,210" fill="none" stroke="#3B93FF" stroke-width="7" stroke-linecap="round"/>
+
+              <path d="M262,210 L276,178" stroke="#1E3A5F" stroke-width="9" stroke-linecap="round"/>
+              <path d="M262,210 L276,178" stroke="#4B6B94" stroke-width="4" stroke-linecap="round"/>
+            </g>
+
+            <g class="naiwa-group">
+              <path class="deadpan-only" d="M326,144 C308,148 294,154 275,157 C269,158 268,167 276,169 C294,171 312,167 330,161 Z" fill="url(#naiwa-arm-back)"/>
+              <g class="deadpan-only" fill="#46371A">
+                <ellipse cx="271" cy="158" rx="5.5" ry="3.1" transform="rotate(-12 271 158)"/>
+                <ellipse cx="269" cy="163" rx="5.5" ry="3" transform="rotate(-4 269 163)"/>
+                <ellipse cx="271" cy="168" rx="5" ry="2.8" transform="rotate(8 271 168)"/>
+              </g>
+            </g>
+
+            <g class="steering-wheel">
+              <ellipse cx="277" cy="174" rx="14" ry="24" transform="rotate(-14 277 174)" fill="none" stroke="url(#wheel-red)" stroke-width="6.5"/>
+              <line x1="277" y1="152" x2="277" y2="196" stroke="#D62828" stroke-width="3.5" transform="rotate(-14 277 174)"/>
+              <line x1="265" y1="174" x2="289" y2="174" stroke="#D62828" stroke-width="3.5" transform="rotate(-14 277 174)"/>
+              <circle cx="277" cy="174" r="6" fill="#FFD166" stroke="#B45309" stroke-width="1.5"/>
+              <circle cx="276" cy="173" r="2.2" fill="#FFF7CC"/>
+            </g>
+
+            <g id="naiwa-character" class="naiwa-group">
+              <title>点我切换奶蛙表情！</title>
+              <path class="laugh-only" d="M322,150 C306,162 296,174 300,188 C303,196 312,198 318,192 C314,182 318,170 330,160 Z" fill="url(#naiwa-arm-back)"/>
+              <g class="laugh-only" fill="#46371A">
+                <ellipse cx="305" cy="186" rx="6" ry="3.4" transform="rotate(24 305 186)"/>
+                <ellipse cx="307" cy="192" rx="5.8" ry="3.2" transform="rotate(14 307 192)"/>
+                <ellipse cx="310" cy="197" rx="5.2" ry="2.9" transform="rotate(6 310 197)"/>
+              </g>
+
+              <g class="naiwa-head-vibe">
+                <g>
+                  <ellipse cx="317" cy="87" rx="8.8" ry="12.2" transform="rotate(10 317 87)" fill="url(#naiwa-eye-green)" stroke="#496439" stroke-width="0.9"/>
+                  <ellipse cx="314" cy="88" rx="5.2" ry="7.8" transform="rotate(10 314 88)" fill="#090C08"/>
+                  <path d="M313.5,81.5 Q316.5,80.5 318.5,83" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.86"/>
+                </g>
+
+                <path d="
+                  M 347,57
+                  C 365,57 378,69 386,89
+                  C 396,113 415,143 419,177
+                  C 423,213 406,242 368,246
+                  C 330,250 301,232 297,200
+                  C 294,175 306,152 321,134
+                  C 329,125 328,116 318,111
+                  C 311,107 308,105 309,102
+                  C 310,98 314,93 317,86
+                  C 321,69 332,57 347,57 Z"
+                  fill="url(#naiwa-body)" stroke="#CC7B14" stroke-opacity="0.35" stroke-width="1.2"/>
+
+                <path d="M349,62 C365,63 376,74 384,93 C394,117 409,145 412,173" fill="none" stroke="#FFF4B0" stroke-width="4.5" stroke-linecap="round" opacity="0.45" filter="url(#soft-blur)"/>
+
+                <g class="naiwa-belly-jiggle">
+                  <ellipse cx="333" cy="184" rx="34" ry="43" transform="rotate(-14 333 184)" fill="url(#naiwa-belly)"/>
+                </g>
+
+                <circle cx="343" cy="89" r="15.8" fill="#CC7D15" opacity="0.2"/>
+                <g>
+                  <circle cx="343" cy="89" r="13.8" fill="url(#naiwa-eye-green)" stroke="#496439" stroke-width="0.9"/>
+                  <circle cx="340" cy="90" r="7.9" fill="#090C08"/>
+                  <path d="M337,83.2 Q342,81.2 346.5,84.5" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.88"/>
+                  <circle cx="335.2" cy="87.2" r="1.4" fill="#FFFFFF" opacity="0.74"/>
+                </g>
+
+                <g class="naiwa-eyelids deadpan-only">
+                  <circle cx="343" cy="89" r="14.2" fill="#FFCA38"/>
+                  <path d="M330,90 Q343,93 356,90" fill="none" stroke="#B66D0E" stroke-width="1.8" stroke-linecap="round"/>
+                  <ellipse cx="317" cy="87" rx="9.2" ry="12.5" transform="rotate(10 317 87)" fill="#FFCA38"/>
+                </g>
+
+                <g class="deadpan-only">
+                  <path d="M309,102.5 Q317,101 326,102.5" fill="none" stroke="#FFE98A" stroke-width="1.8" stroke-linecap="round" opacity="0.78"/>
+                  <path d="M309.5,104.8 Q320,104.2 332,105.5" fill="none" stroke="#1E1308" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M312,107.8 Q321,107.2 329,108" fill="none" stroke="#C87812" stroke-width="1.4" stroke-linecap="round" opacity="0.55"/>
+                </g>
+
+                <g class="laugh-only">
+                  <path d="M308,102 C317,100 335,101 343,107 C342,123 325,129 313,122 C307,118 305,109 308,102 Z" fill="#5E1515" stroke="#360A0A" stroke-width="1.4"/>
+                  <path d="M314,119 Q325,113 337,118 Q327,127 314,119 Z" fill="#FF7B8E"/>
+                  <path d="M311,104 L316,104 L315,108.5 L311,108.5 Z M318,103.5 L323,103.5 L323,109 L318,108.5 Z M325,104 L330,104.5 L329.5,109 L325,108.5 Z M332,105 L337,106 L336,109.5 L332,109 Z" fill="#FFFDF7"/>
+                  <ellipse cx="353" cy="107" rx="7" ry="4" fill="#FF7A59" opacity="0.45"/>
+                  <path d="M357,87 Q364,83 367,89 Q362,92 357,87 Z" fill="#60C5FF"/>
+                </g>
+              </g>
+
+              <g class="deadpan-only">
+                <path d="M373,146 C371,158 371,170 375,178" fill="none" stroke="#C77912" stroke-width="2" stroke-linecap="round" opacity="0.42"/>
+                <path d="M379,144 C389,158 387,184 366,188 C344,192 314,185 289,180 C281,178 281,166 291,166 C315,167 344,171 362,167 C368,165 369,156 365,148 Z" fill="url(#naiwa-arm-front)"/>
+                <g fill="#4F3E1C" stroke="#352811" stroke-width="0.75">
+                  <ellipse cx="285" cy="167" rx="6.2" ry="3.1" transform="rotate(-14 285 167)"/>
+                  <ellipse cx="281" cy="172" rx="6.8" ry="3.2" transform="rotate(-4 281 172)"/>
+                  <ellipse cx="282" cy="177" rx="6.4" ry="3.1" transform="rotate(6 282 177)"/>
+                  <ellipse cx="285" cy="181.5" rx="5.4" ry="2.8" transform="rotate(16 285 181.5)"/>
+                </g>
+              </g>
+
+              <g class="laugh-only">
+                <path d="M373,146 C371,158 371,170 375,178" fill="none" stroke="#C77912" stroke-width="2" stroke-linecap="round" opacity="0.42"/>
+                <path d="M379,144 C391,162 391,192 367,200 C349,205 333,202 323,198 C317,195 319,184 327,184 C341,185 353,184 363,179 C370,175 370,160 365,148 Z" fill="url(#naiwa-arm-laugh)"/>
+                <g fill="#4F3E1C" stroke="#352811" stroke-width="0.75">
+                  <ellipse cx="324" cy="184" rx="5.8" ry="2.9" transform="rotate(18 324 184)"/>
+                  <ellipse cx="320" cy="189" rx="6.8" ry="3.1" transform="rotate(4 320 189)"/>
+                  <ellipse cx="320" cy="194" rx="6.6" ry="3.1" transform="rotate(-4 320 194)"/>
+                  <ellipse cx="323" cy="199" rx="5.8" ry="2.9" transform="rotate(-14 323 199)"/>
+                </g>
+              </g>
+            </g>
+
+            <g id="ride-front-shell">
+              <path d="M242,196 L282,192 C292,192 296,204 294,218 L244,224 Z" fill="url(#goat-collar)" stroke="#16468C" stroke-width="2"/>
+              <circle cx="268" cy="203" r="4.5" fill="#4ADE80" stroke="#166534" stroke-width="1.2" class="bulb-a"/>
+              <circle cx="282" cy="202" r="4.5" fill="#FACC15" stroke="#A16207" stroke-width="1.2" class="bulb-b"/>
+
+              <path d="
+                M 220,218
+                C 234,214 256,216 280,224
+                C 314,234 362,238 394,224
+                C 416,214 434,198 446,184
+                C 458,200 458,236 440,256
+                C 424,272 396,278 346,278
+                C 292,278 248,272 224,258
+                C 210,250 206,226 220,218 Z"
+                fill="url(#wool-white)" stroke="#244B7A" stroke-width="2.5" stroke-linejoin="round"/>
+
+              <path d="M236,246 C288,260 368,262 434,238 L428,252 C364,274 288,272 240,258 Z" fill="url(#goat-collar)"/>
+              <path d="M266,232 C312,244 368,244 416,224" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.88"/>
+              <polygon points="344,251 346.5,256.5 352.5,257 348,261 349.3,267 344,263.8 338.7,267 340,261 335.5,257 341.5,256.5" fill="#FFE066" stroke="#B45309" stroke-width="0.9"/>
+
+              <g filter="url(#bulb-glow)">
+                <circle cx="276" cy="252" r="4.5" fill="#FF4D6D" class="bulb-a"/>
+                <circle cx="310" cy="258" r="4.5" fill="#FFD166" class="bulb-b"/>
+                <circle cx="378" cy="258" r="4.5" fill="#06D6A0" class="bulb-a"/>
+                <circle cx="412" cy="249" r="4.5" fill="#4CC9F0" class="bulb-b"/>
+              </g>
+
+              <g>
+                <rect x="316" y="247" width="38" height="7" rx="3.5" fill="#FFD13B" stroke="#16468C" stroke-width="1.6"/>
+                <path d="M350,214 C362,217 368,229 361,241 C356,247 346,248 335,248 C322,248 313,245 313,240 C313,235 324,234 337,235 C346,235 349,227 345,217 Z" fill="url(#naiwa-leg-foot)" stroke="#4A3A18" stroke-opacity="0.3" stroke-width="1"/>
+                <path d="M314,239 L323,239.5 M316,243.5 L325,243" stroke="#261D0B" stroke-width="1.5" stroke-linecap="round"/>
+              </g>
+
+              <g transform="translate(226, 250)">
+                <path d="M2,18 C2,6 14,2 28,3 L44,5 C52,7 54,14 54,20 L2,20 Z" fill="url(#shoe-blue)" stroke="#143D7A" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M2,18 C2,9 9,5 17,5 C16,12 16,16 18,20 L2,20 Z" fill="#FFFFFF" stroke="#143D7A" stroke-width="1.6"/>
+                <line x1="23" y1="6" x2="29" y2="9" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                <line x1="30" y1="6" x2="36" y2="9" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                <rect x="0" y="18" width="56" height="7" rx="3.5" fill="#FFFFFF" stroke="#143D7A" stroke-width="1.8"/>
+              </g>
+              <g transform="translate(394, 248)">
+                <path d="M2,18 C2,6 14,2 28,3 L44,5 C52,7 54,14 54,20 L2,20 Z" fill="url(#shoe-blue)" stroke="#143D7A" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M2,18 C2,9 9,5 17,5 C16,12 16,16 18,20 L2,20 Z" fill="#FFFFFF" stroke="#143D7A" stroke-width="1.6"/>
+                <line x1="23" y1="6" x2="29" y2="9" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                <line x1="30" y1="6" x2="36" y2="9" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+                <rect x="0" y="18" width="56" height="7" rx="3.5" fill="#FFFFFF" stroke="#143D7A" stroke-width="1.8"/>
+              </g>
+
+              <g id="xiyangyang-head">
+                <path d="M174,116 C158,104 150,84 162,72 C170,66 180,74 178,86 C177,94 182,102 188,108 Z" fill="url(#goat-horn)" stroke="#8A5C12" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M161,88 Q169,85 176,90 M165,98 Q172,95 179,100" fill="none" stroke="#9C6A19" stroke-width="1.4" stroke-linecap="round"/>
+
+                <path d="M160,132 C142,126 134,138 142,149 C148,156 158,153 164,146 Z" fill="#FFF1E6" stroke="#244B7A" stroke-width="2"/>
+                <path d="M156,136 C146,134 142,140 147,145 C150,148 155,146 159,143 Z" fill="#FFB3C1"/>
+
+                <path d="
+                  M 164,132
+                  C 150,114 164,92 186,92
+                  C 194,76 222,74 234,90
+                  C 256,88 272,106 266,128
+                  C 278,146 270,174 252,184
+                  C 246,204 222,216 196,214
+                  C 170,212 152,194 154,166
+                  C 154,152 158,140 164,132 Z"
+                  fill="url(#wool-white)" stroke="#244B7A" stroke-width="2.5" stroke-linejoin="round"/>
+
+                <path d="
+                  M 162,146
+                  C 164,124 182,114 206,116
+                  C 232,118 248,136 246,164
+                  C 244,194 224,210 198,210
+                  C 172,210 158,192 160,166
+                  C 160,158 161,152 162,146 Z"
+                  fill="url(#goat-face)" stroke="#C68A66" stroke-width="1.5"/>
+
+                <ellipse cx="222" cy="142" rx="14" ry="7" transform="rotate(28 222 142)" fill="#FFFFFF" opacity="0.52"/>
+
+                <path d="
+                  M 160,126
+                  C 152,108 170,88 192,92
+                  C 201,74 230,75 240,92
+                  C 254,95 260,113 248,126
+                  C 236,134 218,128 208,122
+                  C 196,134 172,137 160,126 Z"
+                  fill="url(#wool-white)" stroke="#244B7A" stroke-width="2.3" stroke-linejoin="round"/>
+                <path d="M180,103 C169,107 169,122 184,124 C195,125 199,115 190,111 C185,109 182,113 185,116" fill="none" stroke="#244B7A" stroke-width="2.2" stroke-linecap="round"/>
+
+                <path d="M236,112 C248,96 266,86 274,98 C280,108 268,122 254,126 C246,128 238,122 236,112 Z" fill="url(#goat-horn)" stroke="#8A5C12" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M248,106 Q254,112 252,121 M258,100 Q264,106 262,115" fill="none" stroke="#9C6A19" stroke-width="1.5" stroke-linecap="round"/>
+
+                <path d="M244,142 C262,134 276,144 270,158 C265,168 250,166 242,158 Z" fill="#FFF1E6" stroke="#244B7A" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M248,147 C258,143 265,149 261,156 C258,161 250,159 246,154 Z" fill="#FFB3C1"/>
+
+                <path d="M170,137 Q177,131 185,135" fill="none" stroke="#3B2A20" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M204,135 Q214,130 223,136" fill="none" stroke="#3B2A20" stroke-width="2.2" stroke-linecap="round"/>
+
+                <g>
+                  <ellipse cx="177" cy="156" rx="9.5" ry="13.5" fill="#FFFFFF" stroke="#231F20" stroke-width="1.8"/>
+                  <ellipse cx="176" cy="157" rx="6.2" ry="9.5" fill="#1D1B22"/>
+                  <circle cx="174" cy="152" r="2.8" fill="#FFFFFF"/>
+                  <circle cx="178.5" cy="161" r="1.4" fill="#FFFFFF" opacity="0.85"/>
+                </g>
+                <g>
+                  <ellipse cx="212" cy="156" rx="10.2" ry="14" fill="#FFFFFF" stroke="#231F20" stroke-width="1.8"/>
+                  <ellipse cx="210" cy="157" rx="6.8" ry="10" fill="#1D1B22"/>
+                  <circle cx="207.5" cy="152" r="3" fill="#FFFFFF"/>
+                  <circle cx="212.5" cy="161" r="1.5" fill="#FFFFFF" opacity="0.85"/>
+                </g>
+
+                <ellipse cx="167" cy="175" rx="7.5" ry="4.5" fill="#FF98AE" opacity="0.58"/>
+                <ellipse cx="226" cy="176" rx="8.5" ry="4.8" fill="#FF98AE" opacity="0.58"/>
+
+                <ellipse cx="192" cy="171" rx="3.8" ry="2.6" fill="#E48F7E"/>
+                <path d="M178,181 Q193,196 211,182 Q204,199 193,199 C183,199 179,190 178,181 Z" fill="#C93849" stroke="#5A1A22" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M185,194 Q193,189 202,194 Q194,199 185,194 Z" fill="#FF8FA3"/>
+                <path d="M176,180 Q193,189 213,181" fill="none" stroke="#5A1A22" stroke-width="1.8" stroke-linecap="round"/>
+
+                <path d="M168,204 C188,218 220,218 242,202 L248,216 C222,233 184,234 164,218 Z" fill="url(#goat-collar)" stroke="#143D7A" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M174,212 C194,222 218,222 238,210" fill="none" stroke="#85C6FF" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+
+                <g class="goat-bell">
+                  <circle cx="196" cy="222" r="4" fill="none" stroke="#B45309" stroke-width="2.2"/>
+                  <circle cx="196" cy="236" r="14.5" fill="url(#bell-gold)" stroke="#9A5B04" stroke-width="2"/>
+                  <path d="M182,235 Q196,241 210,235" fill="none" stroke="#A66305" stroke-width="2.2"/>
+                  <path d="M182.5,233 Q196,238.5 209.5,233" fill="none" stroke="#FFF4B0" stroke-width="1.4" opacity="0.8"/>
+                  <circle cx="196" cy="242" r="3" fill="#5C3202"/>
+                  <line x1="196" y1="244" x2="196" y2="250" stroke="#5C3202" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M187,228 Q191,224 197,225" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" opacity="0.85"/>
+                </g>
+              </g>
+            </g>
+          </g>
+
+          <g id="kiddie-base">
+            <rect x="228" y="336" width="26" height="9" rx="4" fill="#1E293B"/>
+            <rect x="430" y="336" width="26" height="9" rx="4" fill="#1E293B"/>
+            <path d="M236,286 L448,286 C458,286 466,294 468,306 L472,332 C473,338 468,342 460,342 L224,342 C216,342 211,338 212,332 L216,306 C218,294 226,286 236,286 Z" fill="url(#base-blue)" stroke="#123A78" stroke-width="2.4"/>
+            <path d="M238,286 L446,286 C453,286 458,290 460,295 L224,295 C226,290 231,286 238,286 Z" fill="url(#base-top)"/>
+            <ellipse cx="342" cy="291" rx="42" ry="4.5" fill="#0F2D63"/>
+            <rect x="218" y="328" width="248" height="8" rx="4" fill="#FFD13B" stroke="#B45309" stroke-width="1.3"/>
+
+            <g id="coin-box" class="clickable-box">
+              <title>点击投币</title>
+              <rect x="234" y="299" width="66" height="27" rx="4" fill="url(#metal-plate)" stroke="#334155" stroke-width="1.6"/>
+              <circle cx="239" cy="304" r="1.4" fill="#475569"/>
+              <circle cx="295" cy="304" r="1.4" fill="#475569"/>
+              <circle cx="239" cy="321" r="1.4" fill="#475569"/>
+              <circle cx="295" cy="321" r="1.4" fill="#475569"/>
+              <rect x="249" y="304" width="6.5" height="17" rx="2" fill="#0F172A" stroke="#475569" stroke-width="1"/>
+              <circle cx="264" cy="312" r="3" fill="#FF4D4F" class="bulb-a"/>
+              <text x="270" y="317" font-size="12" font-weight="800" fill="#1E293B" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">1元</text>
+            </g>
+
+            <g filter="url(#bulb-glow)">
+              <circle cx="320" cy="313" r="4.8" fill="#FF4D6D" class="bulb-a"/>
+              <circle cx="338" cy="313" r="4.8" fill="#FFD166" class="bulb-b"/>
+              <circle cx="356" cy="313" r="4.8" fill="#06D6A0" class="bulb-a"/>
+              <circle cx="374" cy="313" r="4.8" fill="#4CC9F0" class="bulb-b"/>
+            </g>
+
+            <g>
+              <circle cx="414" cy="313" r="13.5" fill="#1E293B" stroke="#64748B" stroke-width="2"/>
+              <g class="speaker-cone">
+                <circle cx="414" cy="313" r="9.5" fill="#334155"/>
+                <circle cx="414" cy="313" r="5" fill="#64748B"/>
+                <circle cx="414" cy="306" r="1.3" fill="#0F172A"/>
+                <circle cx="414" cy="320" r="1.3" fill="#0F172A"/>
+                <circle cx="407" cy="313" r="1.3" fill="#0F172A"/>
+                <circle cx="421" cy="313" r="1.3" fill="#0F172A"/>
+              </g>
+            </g>
+
+            <g transform="translate(252, 310)">
+              <g class="coin-drop">
+                <circle cx="0" cy="0" r="10.5" fill="url(#coin-gold)" stroke="#B45309" stroke-width="1.6"/>
+                <circle cx="0" cy="0" r="7.5" fill="none" stroke="#FFF3B0" stroke-width="1"/>
+                <text x="0" y="4.2" text-anchor="middle" font-size="12" font-weight="900" fill="#8A4B00" font-family="system-ui, sans-serif">1</text>
+              </g>
+              <g class="coin-sparkle" stroke="#FFE066" stroke-width="2.2" stroke-linecap="round">
+                <line x1="0" y1="-14" x2="0" y2="-7"/>
+                <line x1="11" y1="-7" x2="6" y2="-2"/>
+                <line x1="-11" y1="-7" x2="-6" y2="-2"/>
+                <line x1="13" y1="5" x2="7" y2="4"/>
+              </g>
+            </g>
+          </g>
+
+          <g font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+            <g transform="translate(474, 294)">
+              <g class="note-1">
+                <text x="0" y="0" text-anchor="middle" font-size="22" font-weight="800" fill="#F43F5E">♪</text>
+              </g>
+            </g>
+            <g transform="translate(494, 268)">
+              <g class="note-2">
+                <text x="0" y="0" text-anchor="middle" font-size="24" font-weight="800" fill="#0EA5E9">♫</text>
+              </g>
+            </g>
+            <g transform="translate(116, 152)">
+              <g class="note-3">
+                <text x="0" y="0" text-anchor="middle" font-size="21" font-weight="800" fill="#8B5CF6">♪</text>
+              </g>
+            </g>
+
+            <g transform="translate(466, 52)">
+              <g class="lyric-float">
+                <rect x="0" y="0" width="186" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.94" stroke="#F59E0B" stroke-width="2"/>
+                <path d="M12,30 L2,40 L24,33 Z" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M12,28 L25,31 L14,32 Z" fill="#FFFFFF"/>
+                <text id="lyric-text" x="93" y="21.5" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">♪ 爸爸的爸爸叫爷爷～</text>
+              </g>
+            </g>
+
+            <g class="laugh-only" transform="translate(432, 114)">
+              <g class="lyric-float">
+                <text x="0" y="0" font-size="17" font-weight="900" fill="#DC2626" stroke="#FFFFFF" stroke-width="3.5" paint-order="stroke" transform="rotate(-7)">哈哈哈哈哈!</text>
+                <text x="16" y="26" font-size="14" font-weight="800" fill="#EA580C" stroke="#FFFFFF" stroke-width="3" paint-order="stroke" transform="rotate(6)">桀桀桀~</text>
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <footer class="footer">
+      <span>纯 SVG + CSS 动画，零外部依赖</span>
+      <span>
+        <a href="./naiwa_xiyangyang.svg" target="_blank" rel="noopener">查看纯 SVG 源文件</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const sceneRoot = document.getElementById('scene-root');
+      const lyricText = document.getElementById('lyric-text');
+      const coinBadge = document.getElementById('coin-badge');
+      const btnCoin = document.getElementById('btn-coin');
+      const btnMood = document.getElementById('btn-mood');
+      const btnAudio = document.getElementById('btn-audio');
+      const btnDownload = document.getElementById('btn-download');
+      const speedBtns = document.querySelectorAll('.speed-btn');
+      const naiwaChar = document.getElementById('naiwa-character');
+      const coinBox = document.getElementById('coin-box');
+
+      const lyrics = [
+        '♪ 爸爸的爸爸叫爷爷～',
+        '♪ 别看我只是一只羊～',
+        '♪ 喜羊羊 美羊羊 懒羊羊～',
+        '♪ 摇啊摇 摇到外婆桥～'
+      ];
+      let lyricIdx = 0;
+      let coinCount = 1;
+      let speed = 'normal';
+      let laughing = false;
+      let coinTimer = null;
+
+      let audioCtx = null;
+      let audioOn = false;
+      let melodyTimer = null;
+      let step = 0;
+      const melody = [
+        523.25, 587.33, 659.25, 523.25, 659.25, 783.99, 659.25, 0,
+        587.33, 659.25, 783.99, 783.99, 880.00, 783.99, 659.25, 587.33,
+        523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 0
+      ];
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playTone(freq, dur, type = 'triangle', vol = 0.08) {
+        if (!audioCtx || !freq) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      }
+
+      function playCoinClink() {
+        if (!audioOn) return;
+        ensureAudio();
+        playTone(1318.5, 0.09, 'sine', 0.11);
+        setTimeout(() => playTone(1975.5, 0.22, 'sine', 0.11), 85);
+      }
+
+      function scheduleMelody() {
+        clearInterval(melodyTimer);
+        if (!audioOn) return;
+        const intervalMs = speed === 'turbo' ? 145 : speed === 'slow' ? 300 : 215;
+        melodyTimer = setInterval(() => {
+          if (!audioOn) return;
+          const freq = melody[step % melody.length];
+          if (freq) playTone(freq, intervalMs / 1100, 'triangle', 0.065);
+          step++;
+        }, intervalMs);
+      }
+
+      function updateClasses() {
+        sceneRoot.classList.remove('mode-slow', 'mode-turbo', 'mode-laugh');
+        if (speed === 'slow') sceneRoot.classList.add('mode-slow');
+        if (speed === 'turbo') sceneRoot.classList.add('mode-turbo');
+        if (laughing) sceneRoot.classList.add('mode-laugh');
+      }
+
+      function triggerCoin() {
+        coinCount++;
+        coinBadge.textContent = '×' + coinCount;
+        lyricIdx = (lyricIdx + 1) % lyrics.length;
+        lyricText.textContent = lyrics[lyricIdx];
+
+        sceneRoot.classList.remove('coin-trigger');
+        void sceneRoot.offsetWidth;
+        sceneRoot.classList.add('coin-trigger');
+        clearTimeout(coinTimer);
+        coinTimer = setTimeout(() => sceneRoot.classList.remove('coin-trigger'), 1000);
+        playCoinClink();
+      }
+
+      function toggleMood() {
+        laughing = !laughing;
+        btnMood.textContent = laughing ? '表情：捧腹大笑' : '表情：呆滞';
+        btnMood.classList.toggle('btn-active', laughing);
+        updateClasses();
+      }
+
+      function setSpeed(next) {
+        speed = next;
+        speedBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.speed === speed));
+        updateClasses();
+        if (audioOn) scheduleMelody();
+      }
+
+      btnCoin.addEventListener('click', triggerCoin);
+      coinBox.addEventListener('click', triggerCoin);
+      btnMood.addEventListener('click', toggleMood);
+      naiwaChar.addEventListener('click', toggleMood);
+      speedBtns.forEach((btn) => btn.addEventListener('click', () => setSpeed(btn.dataset.speed)));
+
+      btnAudio.addEventListener('click', () => {
+        audioOn = !audioOn;
+        if (audioOn) {
+          ensureAudio();
+          btnAudio.textContent = '音效：开';
+          btnAudio.classList.add('btn-active');
+          scheduleMelody();
+        } else {
+          btnAudio.textContent = '音效：关';
+          btnAudio.classList.remove('btn-active');
+          clearInterval(melodyTimer);
+        }
+      });
+
+      btnDownload.addEventListener('click', () => {
+        const svgEl = document.getElementById('main-svg').cloneNode(true);
+        svgEl.setAttribute('width', '680');
+        svgEl.setAttribute('height', '380');
+        const serializer = new XMLSerializer();
+        const source = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(svgEl);
+        const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'naiwa_xiyangyang.svg';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>
